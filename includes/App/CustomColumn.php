@@ -10,6 +10,7 @@ class CustomColumn {
         add_action( 'manage_posts_columns', [ $this, 'add_custom_column' ] );
         add_action( 'manage_posts_custom_column', [ $this, 'render_column' ], 10, 2 );
         add_filter( 'manage_edit-post_sortable_columns', [ $this, 'make_column_sortable' ]);
+        add_action( 'pre_get_posts', [ $this, 'sort_column' ] );
     }
 
     public function add_custom_column( $column ) {
@@ -34,8 +35,15 @@ class CustomColumn {
     }
 
     public function make_column_sortable( $columns ) {
-        $columns['price'] = 'price'; // url key
+        $columns[ 'price' ] = 'price'; // url key
         return $columns;
+    }
+
+    public function sort_column( $query ) {
+        if ( $query->get( 'orderby' ) === 'price' ) {
+            $query->set( 'meta_key', 'price' ); // ACF meta key
+            $query->set( 'orderby', 'meta_value_num' );
+        }
     }
 
 }
