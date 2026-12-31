@@ -9,6 +9,7 @@ class CustomColumn {
     public function __construct() {
         add_action( 'manage_posts_columns', [ $this, 'add_custom_column' ] );
         add_action( 'manage_posts_custom_column', [ $this, 'render_column' ], 10, 2 );
+        add_filter( 'manage_edit-post_sortable_columns', [ $this, 'make_column_sortable' ]);
     }
 
     public function add_custom_column( $column ) {
@@ -22,14 +23,19 @@ class CustomColumn {
     }
 
     public function render_column( $column_name, $column_id ) {
-    //    $screen = get_current_screen();
-    //    var_dump( $screen->id ); 
+        // $screen = get_current_screen();
+        // var_dump($screen->id);
         if ( 'price' === $column_name ) {
             $price = get_field( 'price', $column_id );
             if ( ! empty( $price ) ) {
                 echo '$' . esc_html( $price );
             }
         }
+    }
+
+    public function make_column_sortable( $columns ) {
+        $columns['price'] = 'price'; // url key
+        return $columns;
     }
 
 }
